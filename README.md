@@ -47,12 +47,16 @@ Recreational and competitive volleyball players in Singapore currently rely on s
 
 ## 3. Feature List & Page / Navigation Description
 
-The prototype implements state-driven view navigation (`activeTab` in `App.js`) across three distinct pages/views:
+The prototype implements state-driven view navigation (`activeTab` in `App.js`) across three main pages/views, with an additional simulated payment flow that opens when a player chooses to join a session:
 
 1. **Find Games (`browse` view):**
    * Displays all upcoming court bookings as modular cards (`SessionList` & `SessionCard`).
    * **Multi-Criteria Filtering (`FilterBar`):** Search by venue or session title, filter by skill tier (`Beginner`, `Intermediate`, `Advanced`, `Expert`), and filter by open position (`Setter`, `Outside Hitter`, `Opposite`, `Middle Blocker`, `Libero`, `Any`).
-   * **One-Click RSVP & Cancellation:** Players can click **Join** to reserve a spot or **Joined (Cancel RSVP)** to release it, dynamically updating remaining slot counts, button states (`Join`, `Joined`, or `Session Full`), and a confirmation banner.
+   * **Simulated Payment & Joining:** Players click **Pay & Join** on an available session. The app opens `PaymentPage`, which displays the selected booking details and lets the player choose **PayNow** or **Credit / Debit Card**.
+   * **Demo Payment Confirmation:** Clicking **Confirm Demo Payment** simulates a successful payment. No real payment gateway, bank transfer, card details, or money movement is involved.
+   * **Automatic Schedule Update:** After confirmation, the current player's name is added to the selected session's `playersJoined` array. The session then appears in **My Schedule** because that view is derived from the updated session data.
+   * **Cancellation:** Players can click **Joined (Cancel RSVP)** to remove themselves from a session and release their slot.
+   * **Dynamic Slot Tracking:** Remaining slot counts and button states (`Pay & Join`, `Joined (Cancel RSVP)`, or `Session Full`) update from the session data.
    * **Empty State Handling:** Displays a clear fallback message when no sessions match the active filter criteria.
 
 2. **Post Booking (`host` view):**
@@ -71,12 +75,17 @@ All components reside inside `src/components/` and follow one-way data flow (par
 
 ```text
 index.js
-└── App.js (Lifted State: sessions, currentUser, activeTab, selectedSkill, selectedPosition, searchQuery, feedbackMessage)
+└── App.js (Lifted State: sessions, currentUser, activeTab, selectedSkill, selectedPosition, searchQuery, feedbackMessage, paymentSession, paymentStep)
     ├── Navbar.js (Props: activeTab, onSelectTab, currentUser, joinedCount)
     ├── [Page 1: activeTab === "browse"]
     │   ├── FilterBar.js (Props: skillLevels, positions, selectedSkill, onSkillChange, selectedPosition, onPositionChange, searchQuery, onSearchChange, onReset)
     │   └── SessionList.js (Props: sessions, currentUser, onJoin, onLeave)
     │       └── SessionCard.js (Props: session, currentUser, onJoin, onLeave)
+    ├── [Simulated Payment Flow: paymentSession is set]
+    │   └── PaymentPage.js (Props: session, paymentStep, onConfirmPayment, onBack, onViewSchedule; Local State: paymentMethod)
+    │       ├── Booking details and fee summary
+    │       ├── PayNow / Credit-Debit Card selection
+    │       └── Demo payment success screen
     ├── [Page 2: activeTab === "host"]
     │   └── BookingForm.js (Local State: title, venue, date, time, netHeight, skillLevel, positionNeeded, feePerPax, totalSlots, error | Props: skillLevels, positions, currentUser, onAddSession)
     └── [Page 3: activeTab === "schedule"]
@@ -89,7 +98,7 @@ index.js
 
 ## 5. Mock Data Description & Planned Backend Data Entities
 
-In CA1, realistic volleyball session data is stored in `initialSessions` inside `src/components/App.js`. For CA2, this structure maps directly to two database entities/collections:
+In CA1, realistic volleyball session data is stored in `initialSessions` inside `src/components/App.js`. The simulated payment flow uses the selected session's existing `feePerPax` value and does not create a real payment transaction or persist payment details. For CA2, the session and user structures map directly to two database entities/collections:
 
 ### Entity 1: `User`
 | Field | Data Type | Description |
@@ -116,11 +125,23 @@ In CA1, realistic volleyball session data is stored in `initialSessions` inside 
 | `positionNeeded` | String | Primary position requested by the host |
 | `playersJoined` | Array\<String\> | List of confirmed players who have RSVPed |
 
+### Simulated Payment (CA1 prototype)
+
+The current CA1 payment flow is a frontend demonstration only:
+* `paymentSession` stores the session selected by the player while the checkout screen is displayed.
+* `paymentStep` controls whether `PaymentPage.js` displays booking details or the success screen (`"details"` or `"success"`).
+* `paymentMethod` is local state inside `PaymentPage.js` and allows the player to select **PayNow** or **Credit / Debit Card**.
+* The displayed total is taken from the selected session's `feePerPax` field.
+* `handleConfirmPayment()` in `App.js` adds the current player's name to the selected session's `playersJoined` array, provided the player has not already joined and the session has an available slot.
+* No bank/card information is collected, no payment provider is contacted, and no actual money is charged. The prototype does not store a payment transaction record.
+
+For a production or CA2 implementation, payment processing would require a payment provider, backend verification, transaction records, and server-side checks. The current demo confirmation must not be treated as proof of a real payment.
+
 ---
 
 ## 6. Planned API Endpoints for CA2
 
-In CA2, the static arrays and in-memory state updates in `App.js` will be replaced with RESTful API calls to a Node.js/Express backend:
+In CA2, the static arrays and in-memory state updates in `App.js` will be replaced with RESTful API calls to a Node.js/Express backend. The payment endpoint below is a proposed future integration; it is not implemented by the current simulated checkout:
 
 | Method | Path | Purpose | Expected Request / Response Data |
 | :--- | :--- | :--- | :--- |
@@ -131,6 +152,7 @@ In CA2, the static arrays and in-memory state updates in `App.js` will be replac
 | `DELETE` | `/api/sessions/:id` | Allow a host to cancel/delete their court booking | **Response (`200 OK`):** `{ message: "Session deleted successfully" }` |
 | `GET` | `/api/users/:id` | Fetch a player's profile, skill tier, and preferred position | **Response (`200 OK`):** `User` object |
 | `PUT` | `/api/users/:id` | Update a player's skill level (`Beginner`–`Expert`) or preferred position | **Request Body:** `{ skillLevel, preferredPosition }`<br>**Response (`200 OK`):** Updated `User` object |
+| `POST` | `/api/payments` *(future CA2 endpoint)* | Initiate a payment through a real payment provider after backend validation | **Request Body:** `{ sessionId, paymentMethod }`<br>**Response:** A payment status/transaction reference returned only after server-side provider verification |
 
 ---
 
@@ -171,3 +193,9 @@ In CA2, the static arrays and in-memory state updates in `App.js` will be replac
 
 ### 3. My Schedule & Player Skill Calibration (`schedule` view)
 ![My Schedule View](./screenshots/my-schedule.png)
+
+### 4. Simulated Payment Checkout (PayNow / Credit-Debit Card)
+![Payment Checkout](./screenshots/payment-checkout.png)
+
+### 5. Simulated Payment Success
+![Payment Success](./screenshots/payment-success.png)
