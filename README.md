@@ -158,44 +158,6 @@ In CA2, the static arrays and in-memory state updates in `App.js` will be replac
 
 ## 7. Teamwork Distribution & Individual Contribution Evidence
 
-*(Update the names and Student IDs below to match your group members before submission)*
 
-| Team Member | Student ID | Owned Components / Files | Key Features & Responsibilities |
-| :--- | :--- | :--- | :--- |
-| **[Member 1 Name]** | `[Student ID]` | `App.js`, `index.js`, `index.css` | Designed lifted state architecture (`sessions`, `currentUser`, `activeTab`), immutable join/leave state handlers, and responsive CSS grid layout. |
-| **[Member 2 Name]** | `[Student ID]` | `Navbar.js`, `FilterBar.js` | Built top navigation bar, dynamic joined-session badge counter, and multi-criteria search/skill/position filter controls. |
-| **[Member 3 Name]** | `[Student ID]` | `SessionList.js`, `SessionCard.js` | Implemented reusable session cards, skill tier badges, slot availability indicators, conditional Join/Full buttons, and empty-state rendering. |
-| **[Member 4 Name]** | `[Student ID]` | `BookingForm.js`, `MySchedule.js`, `README.md` | Developed controlled booking creation form with validation, player skill calibration view, and CA1 documentation. |
+## 8. Frontend Prototype Screenshots
 
----
-
-## 8. GitHub Repository & Collaborator Insights
-
-* **GitHub Repository Link:** `https://github.com/<your-username>/courtsync-ca1` *(Set lecturer as collaborator)*
-* **Lecturer Collaborator Added:** Yes (`<lecturer-github-username>`)
-
-### GitHub Commit Distribution Insights
-*(Replace the placeholder image below with a screenshot of **Insights → Contributors** or **Insights → Commits** from your GitHub repository)*
-
-![GitHub Collaborator Commit Insights](./screenshots/github-insights.png)
-
----
-
-## 9. Frontend Prototype Screenshots
-
-*(Create a `screenshots/` folder in your repo and add short screenshots of your running application)*
-
-### 1. Find Games & Skill/Position Filtering (`browse` view)
-![Find Games View](./screenshots/find-games.png)
-
-### 2. Post a Future Court Booking (`host` view with validation)
-![Post Booking Form](./screenshots/post-booking.png)
-
-### 3. My Schedule & Player Skill Calibration (`schedule` view)
-![My Schedule View](./screenshots/my-schedule.png)
-
-### 4. Simulated Payment Checkout (PayNow / Credit-Debit Card)
-![Payment Checkout](./screenshots/payment-checkout.png)
-
-### 5. Simulated Payment Success
-![Payment Success](./screenshots/payment-success.png)
