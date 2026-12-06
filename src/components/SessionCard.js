@@ -51,7 +51,7 @@ function SessionCard({ session, currentUser, onJoin, onLeave }) {
               disabled={isFull}
               onClick={() => onJoin(session.id)}
             >
-              {isFull ? "Session Full" : `Join as ${currentUser.preferredPosition}`}
+              {isFull ? "Session Full" : "Pay & Join"}
             </button>
           )}
         </div>

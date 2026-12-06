@@ -4,6 +4,7 @@ import FilterBar from "./FilterBar";
 import SessionList from "./SessionList";
 import BookingForm from "./BookingForm";
 import MySchedule from "./MySchedule";
+import PaymentPage from "./PaymentPage";
 
 // Static arrays defined outside components (Lesson 9)
 const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"];
@@ -83,6 +84,9 @@ function App() {
   const [selectedPosition, setSelectedPosition] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [paymentSession, setPaymentSession] = useState(null);
+  const [paymentStep, setPaymentStep] = useState("details");
+  const [matchMySkill, setMatchMySkill] = useState(false);
 
   // Add new future booking immutably (Lesson 9 & 12)
   function handleAddSession(newSession) {
@@ -91,11 +95,25 @@ function App() {
     setFeedbackMessage("Future court booking published!");
   }
 
-  // Join a session using previous state & spread syntax (Lesson 9)
-  function handleJoinSession(sessionId) {
+  // Start the simulated payment flow instead of joining immediately.
+  function handleStartPayment(sessionId) {
+    const selectedSession = sessions.find((session) => session.id === sessionId);
+    if (!selectedSession) return;
+    setPaymentSession(selectedSession);
+    setPaymentStep("details");
+    setFeedbackMessage("");
+  }
+
+  // Add the player to the session only after demo payment is confirmed.
+  function handleConfirmPayment() {
+    if (!paymentSession) return;
     setSessions((prevSessions) =>
       prevSessions.map((session) => {
-        if (session.id === sessionId && !session.playersJoined.includes(currentUser.name)) {
+        if (
+          session.id === paymentSession.id &&
+          !session.playersJoined.includes(currentUser.name) &&
+          session.playersJoined.length < session.totalSlots
+        ) {
           return {
             ...session,
             playersJoined: [...session.playersJoined, currentUser.name]
@@ -104,7 +122,13 @@ function App() {
         return session;
       })
     );
-    setFeedbackMessage("Spot reserved! Added to My Schedule.");
+    setPaymentStep("success");
+  }
+
+  function handleReturnToBrowse() {
+    setPaymentSession(null);
+    setPaymentStep("details");
+    setActiveTab("browse");
   }
 
   // Leave a session using .filter() (Lesson 9)
@@ -127,11 +151,14 @@ function App() {
     setSelectedSkill("All");
     setSelectedPosition("All");
     setSearchQuery("");
+    setMatchMySkill(false);
   }
 
   // Derived state computed from existing state (Lesson 12 - no extra useState needed)
   const filteredSessions = sessions.filter((session) => {
-    const matchesSkill = selectedSkill === "All" || session.skillLevel === selectedSkill;
+    const matchesSkill = matchMySkill
+      ? session.skillLevel === currentUser.skillLevel
+      : selectedSkill === "All" || session.skillLevel === selectedSkill;
     const matchesPosition = selectedPosition === "All" || session.positionNeeded === selectedPosition;
     const matchesSearch =
       session.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -164,7 +191,22 @@ function App() {
       )}
 
       <main className="main-content">
-        {activeTab === "browse" && (
+        {paymentSession && (
+          <PaymentPage
+            session={paymentSession}
+            paymentStep={paymentStep}
+            onConfirmPayment={handleConfirmPayment}
+            onBack={handleReturnToBrowse}
+            onViewSchedule={() => {
+              setPaymentSession(null);
+              setPaymentStep("details");
+              setActiveTab("schedule");
+              setFeedbackMessage("Payment successful! Your session is now in My Schedule.");
+            }}
+          />
+        )}
+
+        {!paymentSession && activeTab === "browse" && (
           <>
             <div className="section-header">
               <h2>Upcoming Court Bookings</h2>
@@ -180,19 +222,22 @@ function App() {
               onPositionChange={setSelectedPosition}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
+              matchMySkill={matchMySkill}
+              onMatchMySkillChange={setMatchMySkill}
+              currentUserSkill={currentUser.skillLevel}
               onReset={handleResetFilters}
             />
 
             <SessionList
               sessions={filteredSessions}
               currentUser={currentUser}
-              onJoin={handleJoinSession}
+              onJoin={handleStartPayment}
               onLeave={handleLeaveSession}
             />
           </>
         )}
 
-        {activeTab === "host" && (
+        {!paymentSession && activeTab === "host" && (
           <BookingForm
             skillLevels={SKILL_LEVELS}
             positions={POSITIONS}
@@ -201,14 +246,14 @@ function App() {
           />
         )}
 
-        {activeTab === "schedule" && (
+        {!paymentSession && activeTab === "schedule" && (
           <MySchedule
             skillLevels={SKILL_LEVELS}
             positions={POSITIONS}
             currentUser={currentUser}
             onUpdateUser={setCurrentUser}
             mySessions={mySessions}
-            onJoin={handleJoinSession}
+            onJoin={handleStartPayment}
             onLeave={handleLeaveSession}
           />
         )}

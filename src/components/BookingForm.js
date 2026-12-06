@@ -13,12 +13,20 @@ function BookingForm({ skillLevels, positions, currentUser, onAddSession }) {
   const [totalSlots, setTotalSlots] = useState(12);
   const [error, setError] = useState("");
 
+  // Today's date in YYYY-MM-DD format to block past dates
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   function handleSubmit(e) {
     e.preventDefault();
 
     // Form validation
     if (!title.trim() || !venue.trim() || !date) {
       setError("Please fill in the session title, court venue, and date.");
+      return;
+    }
+
+    if (date < todayStr) {
+      setError("Session date cannot be in the past.");
       return;
     }
 
@@ -94,6 +102,7 @@ function BookingForm({ skillLevels, positions, currentUser, onAddSession }) {
             Date *
             <input
               type="date"
+              min={todayStr}
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />

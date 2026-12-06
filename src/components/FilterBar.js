@@ -9,6 +9,9 @@ function FilterBar({
   onPositionChange,
   searchQuery,
   onSearchChange,
+  matchMySkill,
+  onMatchMySkillChange,
+  currentUserSkill,
   onReset
 }) {
   return (
@@ -24,6 +27,7 @@ function FilterBar({
       <select
         value={selectedSkill}
         onChange={(e) => onSkillChange(e.target.value)}
+        disabled={matchMySkill}
         className="filter-select"
       >
         <option value="All">All Skill Levels</option>
@@ -46,6 +50,15 @@ function FilterBar({
           </option>
         ))}
       </select>
+
+      <label className="match-toggle">
+        <input
+          type="checkbox"
+          checked={matchMySkill}
+          onChange={(e) => onMatchMySkillChange(e.target.checked)}
+        />
+        Match My Skill ({currentUserSkill})
+      </label>
 
       <button type="button" onClick={onReset} className="btn-secondary">
         Reset
