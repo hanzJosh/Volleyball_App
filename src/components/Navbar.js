@@ -30,6 +30,12 @@ function Navbar({ activeTab, onSelectTab, currentUser, joinedCount }) {
         >
           My Schedule ({joinedCount})
         </button>
+        <button
+          className={activeTab === "profile" ? "nav-btn active" : "nav-btn"}
+          onClick={() => onSelectTab("profile")}
+        >
+          My Profile
+        </button>
       </nav>
 
       <div className="user-pill">

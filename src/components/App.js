@@ -5,6 +5,7 @@ import SessionList from "./SessionList";
 import BookingForm from "./BookingForm";
 import MySchedule from "./MySchedule";
 import PaymentPage from "./PaymentPage";
+import ProfilePage from "./ProfilePage";
 
 // Static arrays defined outside components (Lesson 9)
 const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"];
@@ -75,7 +76,8 @@ function App() {
   const [currentUser, setCurrentUser] = useState({
     name: "Alex Tan",
     skillLevel: "Intermediate",
-    preferredPosition: "Setter"
+    preferredPosition: "Setter",
+    bio: "I enjoy playing volleyball and meeting new teammates!"
   });
   const [activeTab, setActiveTab] = useState("browse");
 
@@ -248,13 +250,21 @@ function App() {
 
         {!paymentSession && activeTab === "schedule" && (
           <MySchedule
-            skillLevels={SKILL_LEVELS}
-            positions={POSITIONS}
             currentUser={currentUser}
-            onUpdateUser={setCurrentUser}
             mySessions={mySessions}
             onJoin={handleStartPayment}
             onLeave={handleLeaveSession}
+          />
+        )}
+
+        {!paymentSession && activeTab === "profile" && (
+          <ProfilePage
+            currentUser={currentUser}
+            onUpdateUser={setCurrentUser}
+            skillLevels={SKILL_LEVELS}
+            positions={POSITIONS}
+            mySessions={mySessions}
+            allSessions={sessions}
           />
         )}
       </main>
