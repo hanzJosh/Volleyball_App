@@ -63,8 +63,7 @@ The prototype implements state-driven view navigation (`activeTab` in `App.js`) 
    * Controlled form (`BookingForm`) enabling hosts to list a new future court booking.
    * Includes client-side validation (ensuring title, venue, and date are filled, and total slots are between 4 and 18), error alert feedback, and automatic redirection back to the session board upon publishing.
 
-3. **My Schedule & Profile (`schedule` view):**
-   * Allows the active player to update their **Skill Level** (`Beginner` to `Expert`) and **Preferred Position** (`MySchedule`).
+3. **My Schedule (`schedule` view):**
    * Displays a personalized list of all sessions the player is currently hosting or attending, reusing `SessionList` and `SessionCard`.
 
 ---
@@ -89,7 +88,7 @@ index.js
     ├── [Page 2: activeTab === "host"]
     │   └── BookingForm.js (Local State: title, venue, date, time, netHeight, skillLevel, positionNeeded, feePerPax, totalSlots, error | Props: skillLevels, positions, currentUser, onAddSession)
     └── [Page 3: activeTab === "schedule"]
-        └── MySchedule.js (Props: skillLevels, positions, currentUser, onUpdateUser, mySessions, onJoin, onLeave)
+        └── MySchedule.js (Props: currentUser, mySessions, onJoin, onLeave)
             └── SessionList.js (Reused for user's joined/hosted bookings)
                 └── SessionCard.js
 ```
