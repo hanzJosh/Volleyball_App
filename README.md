@@ -207,13 +207,3 @@ The project work is divided between the two team members as follows:
 * **Rudy — Payment & Player Profile:** Focused on the joining checkout demonstration and player profile experience, allowing users to view and update player information and see an overview of their volleyball participation.
 
 ---
-
-## 8. Frontend Prototype Screenshots
-
-Add screenshots of the completed frontend prototype below. Recommended screenshots include:
-
-1. Find Games page showing booking cards and filtering controls.
-2. Post Booking page showing the application/booking form.
-3. Payment page showing the available demo payment methods.
-4. My Schedule page showing the player's joined or hosted sessions.
-5. My Profile page showing the editable player details and player statistics.
